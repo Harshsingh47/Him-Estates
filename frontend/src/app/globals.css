@@ -1,0 +1,23 @@
+@import "../styles/tokens.css";
+@import "../styles/components.css";
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--him-font-sans);
+  color: var(--him-text-primary);
+  background-color: var(--him-white);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+h1, h2, h3, .him-heading {
+  color: var(--him-text-primary);
+}
+
+:focus-visible {
+  outline: 2px solid var(--him-green-700);
+  outline-offset: 2px;
+}

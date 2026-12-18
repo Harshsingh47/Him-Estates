@@ -1,0 +1,51 @@
+:root {
+  /* Brand Colors - Sampled directly from public/images/himestates-logo.jpg */
+  --him-green-700: #275D50;
+  --him-green-800: #1E493F;
+  --him-green-900: #16362E;
+  --him-green-50: #EDF3F1;
+
+  --him-gold-500: #C09546;
+  --him-gold-600: #A67E36;
+  --him-gold-700: #8B6828;
+  --him-gold-50: #F9F5EC;
+
+  /* Neutrals */
+  --him-white: #FFFFFF;
+  --him-offwhite: #F7F8F6;
+  --him-surface-muted: #F1F4F2;
+  --him-border: #E3E7E4;
+  --him-border-strong: #CFD6D1;
+
+  --him-text-primary: #202521;
+  --him-ink-black: #111412;
+  --him-text-muted: #737B75;
+
+  /* Semantic */
+  --him-success: #2A7B56;
+  --him-warning: #B9832B;
+  --him-danger: #B8433E;
+  --him-info: #2C6E7F;
+
+  /* Radii & Elevation */
+  --him-radius-sm: 6px;
+  --him-radius-md: 10px;
+  --him-radius-lg: 14px;
+  --him-shadow-sm: 0 2px 10px rgba(32, 37, 33, 0.04);
+  --him-shadow-md: 0 10px 28px rgba(32, 37, 33, 0.08);
+  --him-shadow-lg: 0 18px 44px rgba(22, 54, 46, 0.14);
+
+  /* Typography */
+  --him-font-sans: var(--font-plus-jakarta), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --him-font-display: var(--font-playfair), Georgia, serif;
+
+  /* Bootstrap variable alignment */
+  --bs-primary: #275D50;
+  --bs-primary-rgb: 39, 93, 80;
+  --bs-secondary: #737B75;
+  --bs-body-color: #202521;
+  --bs-body-bg: #FFFFFF;
+  --bs-border-color: #E3E7E4;
+  --bs-link-color: #275D50;
+  --bs-link-hover-color: #1E493F;
+}

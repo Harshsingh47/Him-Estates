@@ -1,0 +1,341 @@
+/* HimEstates Brand Components & Luxury Real Estate Styling */
+
+/* Typography Utilities */
+.him-font-display {
+  font-family: var(--him-font-display);
+}
+
+.him-eyebrow {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--him-gold-700);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.him-eyebrow::before {
+  content: "";
+  width: 24px;
+  height: 1.5px;
+  background-color: var(--him-gold-500);
+  display: inline-block;
+}
+
+.him-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.him-section {
+  padding-top: 4.5rem;
+  padding-bottom: 4.5rem;
+}
+
+.him-section-offwhite {
+  background-color: var(--him-offwhite);
+}
+
+@media (max-width: 767.98px) {
+  .him-section {
+    padding-top: 3rem;
+    padding-bottom: 3rem;
+  }
+}
+
+/* Buttons */
+.him-btn-primary {
+  background-color: var(--him-green-700);
+  border: 1px solid var(--him-green-700);
+  color: var(--him-white);
+  border-radius: var(--him-radius-sm);
+  font-weight: 600;
+  padding: 0.65rem 1.35rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.him-btn-primary:hover,
+.him-btn-primary:focus-visible {
+  background-color: var(--him-green-800);
+  border-color: var(--him-green-800);
+  color: var(--him-white);
+}
+
+.him-btn-outline {
+  background-color: transparent;
+  border: 1px solid var(--him-green-700);
+  color: var(--him-green-700);
+  border-radius: var(--him-radius-sm);
+  font-weight: 600;
+  padding: 0.65rem 1.35rem;
+  transition: background-color 0.2s ease, color 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.him-btn-outline:hover,
+.him-btn-outline:focus-visible {
+  background-color: var(--him-green-50);
+  color: var(--him-green-800);
+}
+
+.him-btn-gold-outline {
+  background-color: var(--him-white);
+  border: 1px solid var(--him-gold-500);
+  color: var(--him-ink-black);
+  border-radius: var(--him-radius-sm);
+  font-weight: 600;
+  padding: 0.65rem 1.35rem;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
+}
+
+.him-btn-gold-outline:hover,
+.him-btn-gold-outline:focus-visible {
+  background-color: var(--him-gold-50);
+  border-color: var(--him-gold-600);
+  color: var(--him-ink-black);
+}
+
+.him-btn-whatsapp {
+  background-color: var(--him-green-700);
+  border: 1px solid var(--him-green-700);
+  color: var(--him-white);
+  border-radius: var(--him-radius-sm);
+  font-weight: 600;
+  padding: 0.85rem 1.5rem;
+  transition: background-color 0.2s ease, box-shadow 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  text-decoration: none;
+}
+
+.him-btn-whatsapp:hover {
+  background-color: var(--him-green-800);
+  color: var(--him-white);
+  box-shadow: 0 8px 20px rgba(39, 93, 80, 0.22);
+}
+
+/* Navbar */
+.him-navbar {
+  background-color: rgba(255, 255, 255, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--him-border);
+  box-shadow: 0 2px 14px rgba(32, 37, 33, 0.04);
+}
+
+.him-nav-link {
+  color: var(--him-text-primary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.45rem 0.65rem;
+  border-radius: var(--him-radius-sm);
+  text-decoration: none;
+  transition: color 0.15s ease, background-color 0.15s ease;
+  white-space: nowrap;
+}
+
+.him-nav-link:hover,
+.him-nav-link.active {
+  color: var(--him-green-700);
+  background-color: var(--him-green-50);
+}
+
+/* Hero Section */
+.him-hero {
+  position: relative;
+  min-height: 600px;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  background-color: var(--him-green-900);
+}
+
+.him-hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(22, 54, 46, 0.56) 0%,
+    rgba(22, 54, 46, 0.72) 100%
+  );
+  z-index: 1;
+}
+
+.him-hero-content {
+  position: relative;
+  z-index: 2;
+}
+
+.him-search-shell {
+  background-color: var(--him-white);
+  border: 1px solid var(--him-border);
+  border-radius: var(--him-radius-md);
+  box-shadow: var(--him-shadow-lg);
+  padding: 1.25rem;
+}
+
+/* Cards */
+.him-card {
+  background-color: var(--him-white);
+  border: 1px solid var(--him-border);
+  border-radius: var(--him-radius-md);
+  box-shadow: var(--him-shadow-sm);
+  overflow: hidden;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.him-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--him-shadow-md);
+  border-color: var(--him-border-strong);
+}
+
+.him-card-img-wrap {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  overflow: hidden;
+  background-color: var(--him-surface-muted);
+}
+
+.him-card-img-wrap img {
+  transition: transform 0.4s ease;
+}
+
+.him-card:hover .him-card-img-wrap img {
+  transform: scale(1.03);
+}
+
+.him-badge-category {
+  background-color: rgba(255, 255, 255, 0.94);
+  color: var(--him-green-700);
+  border: 1px solid var(--him-border);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+}
+
+.him-badge-featured {
+  background-color: var(--him-gold-50);
+  color: var(--him-gold-700);
+  border: 1px solid rgba(192, 149, 70, 0.45);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+}
+
+/* Category & Location Tiles */
+.him-tile {
+  background-color: var(--him-white);
+  border: 1px solid var(--him-border);
+  border-radius: var(--him-radius-md);
+  padding: 1.5rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+  text-decoration: none;
+  color: inherit;
+  display: block;
+  height: 100%;
+}
+
+.him-tile:hover {
+  border-color: var(--him-green-700);
+  box-shadow: var(--him-shadow-md);
+  transform: translateY(-2px);
+}
+
+.him-icon-box {
+  width: 44px;
+  height: 44px;
+  border-radius: var(--him-radius-sm);
+  background-color: var(--him-green-50);
+  color: var(--him-green-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+/* Forms & Inputs */
+.him-input,
+.him-select {
+  border: 1px solid var(--him-border-strong);
+  border-radius: var(--him-radius-sm);
+  color: var(--him-text-primary);
+  font-size: 0.935rem;
+  padding: 0.6rem 0.85rem;
+  background-color: var(--him-white);
+}
+
+.him-input:focus,
+.him-select:focus {
+  border-color: var(--him-green-700);
+  box-shadow: 0 0 0 3px rgba(39, 93, 80, 0.14);
+  outline: none;
+}
+
+/* Stepper */
+.him-step-pill {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.65rem 0.9rem;
+  border-radius: var(--him-radius-sm);
+  border: 1px solid var(--him-border);
+  background-color: var(--him-white);
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--him-text-muted);
+}
+
+.him-step-pill.active {
+  border-color: var(--him-green-700);
+  background-color: var(--him-green-50);
+  color: var(--him-green-800);
+}
+
+.him-step-pill.done {
+  border-color: rgba(42, 123, 86, 0.35);
+  color: var(--him-success);
+}
+
+/* Footer */
+.him-footer {
+  background-color: var(--him-green-900);
+  color: rgba(255, 255, 255, 0.86);
+  border-top: 3px solid var(--him-gold-500);
+}
+
+.him-footer a {
+  color: rgba(255, 255, 255, 0.8);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.him-footer a:hover {
+  color: var(--him-white);
+}
+
+.him-divider-gold {
+  width: 56px;
+  height: 2px;
+  background-color: var(--him-gold-500);
+}

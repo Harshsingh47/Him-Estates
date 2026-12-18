@@ -1,0 +1,31 @@
+{
+  "name": "himestates-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "HimEstates Node.js + Express + Prisma REST API Backend",
+  "scripts": {
+    "dev": "node --watch src/server.js",
+    "start": "node src/server.js",
+    "postinstall": "prisma generate",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:seed": "node prisma/seed.cjs",
+    "test:db": "node tests/verify-phase2.mjs"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.cjs"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.19.3",
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "helmet": "^9.0.0",
+    "multer": "^2.5.0",
+    "prisma": "^6.19.3",
+    "zod": "^4.3.6"
+  }
+}
