@@ -35,7 +35,7 @@ export function buildPrefilledPropertyMessage({
     `Property ID: ${propertyCode}`,
     `Enquiry Ref: ${enquiryRef}`,
     `Location: ${location}`,
-    `Price: ${formatInrPrice(Number(priceInr))}`,
+    "Pricing & Details: Requesting complete pricing & property dossier",
     `Website Link: ${propertyUrl}`,
   ];
 

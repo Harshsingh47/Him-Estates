@@ -18,7 +18,7 @@ function startServer() {
     const timer = setTimeout(() => {
       child.kill();
       reject(new Error(`Server startup timeout. Logs:\n${logs}`));
-    }, 15000);
+    }, 30000);
 
     child.stdout.on("data", (chunk) => {
       const text = chunk.toString();

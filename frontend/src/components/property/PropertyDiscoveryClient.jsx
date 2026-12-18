@@ -17,13 +17,12 @@ import {
   PROPERTY_CATEGORIES,
   INDIA_STATES,
   HIMACHAL_DISTRICTS,
-  PRICE_BRACKETS,
   FURNISHING_OPTIONS,
   ROAD_CONNECTIVITY_OPTIONS,
   PROPERTY_STATUS_OPTIONS,
 } from "@/lib/constants";
 
-const ITEMS_PER_PAGE = 6;
+const ITEMS_PER_PAGE = 9;
 
 const DEFAULT_FILTERS = {
   q: "",
@@ -31,8 +30,6 @@ const DEFAULT_FILTERS = {
   district: "",
   location: "",
   category: "",
-  minPrice: "",
-  maxPrice: "",
   minLandArea: "",
   minBuiltUpArea: "",
   bedrooms: "",
@@ -53,8 +50,6 @@ export default function PropertyDiscoveryClient({ properties = [] }) {
       district: searchParams.get("district") || "",
       location: searchParams.get("location") || "",
       category: searchParams.get("category") || "",
-      minPrice: searchParams.get("minPrice") || "",
-      maxPrice: searchParams.get("maxPrice") || "",
       sort: searchParams.get("sort") || "featured",
     }),
     [searchParams]
@@ -77,8 +72,6 @@ function PropertyDiscoveryInner({ properties = [], initialParams = {} }) {
     district: initialParams.district || "",
     location: initialParams.location || "",
     category: initialParams.category || "",
-    minPrice: initialParams.minPrice || "",
-    maxPrice: initialParams.maxPrice || "",
     sort: initialParams.sort || "featured",
   }));
 
@@ -112,8 +105,6 @@ function PropertyDiscoveryInner({ properties = [], initialParams = {} }) {
         if (!locHay.includes(locQuery)) return false;
       }
       if (filters.category && p.categorySlug !== filters.category) return false;
-      if (filters.minPrice && p.priceInr < Number(filters.minPrice)) return false;
-      if (filters.maxPrice && p.priceInr > Number(filters.maxPrice)) return false;
       if (filters.minLandArea && (!p.landAreaValue || Number(p.landAreaValue) < Number(filters.minLandArea))) {
         return false;
       }
@@ -132,11 +123,7 @@ function PropertyDiscoveryInner({ properties = [], initialParams = {} }) {
     });
 
     const sorted = [...matched];
-    if (filters.sort === "price_asc") {
-      sorted.sort((a, b) => a.priceInr - b.priceInr);
-    } else if (filters.sort === "price_desc") {
-      sorted.sort((a, b) => b.priceInr - a.priceInr);
-    } else if (filters.sort === "newest") {
+    if (filters.sort === "newest") {
       sorted.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     } else {
       sorted.sort((a, b) => Number(b.isFeatured) - Number(a.isFeatured));
@@ -218,33 +205,6 @@ function PropertyDiscoveryInner({ properties = [], initialParams = {} }) {
             <option key={cat.slug} value={cat.slug}>{cat.name}</option>
           ))}
         </select>
-      </div>
-
-      <div className="row g-2">
-        <div className="col-6">
-          <label className="form-label small fw-semibold mb-1">Min Price</label>
-          <select
-            className="form-select form-select-sm him-select"
-            value={filters.minPrice}
-            onChange={(e) => updateFilter("minPrice", e.target.value)}
-          >
-            {PRICE_BRACKETS.map((opt) => (
-              <option key={`fmin-${opt.label}`} value={opt.value}>{opt.label}</option>
-            ))}
-          </select>
-        </div>
-        <div className="col-6">
-          <label className="form-label small fw-semibold mb-1">Max Price</label>
-          <select
-            className="form-select form-select-sm him-select"
-            value={filters.maxPrice}
-            onChange={(e) => updateFilter("maxPrice", e.target.value)}
-          >
-            {PRICE_BRACKETS.map((opt) => (
-              <option key={`fmax-${opt.label}`} value={opt.value}>{opt.label}</option>
-            ))}
-          </select>
-        </div>
       </div>
 
       <div className="row g-2">
@@ -392,8 +352,6 @@ function PropertyDiscoveryInner({ properties = [], initialParams = {} }) {
               >
                 <option value="featured">Sort: Featured Properties</option>
                 <option value="newest">Sort: Newest First</option>
-                <option value="price_asc">Sort: Price Low to High</option>
-                <option value="price_desc">Sort: Price High to Low</option>
               </select>
             </div>
 
@@ -458,7 +416,7 @@ function PropertyDiscoveryInner({ properties = [], initialParams = {} }) {
               No Matching Properties Found
             </h3>
             <p className="small mb-4" style={{ color: "var(--him-text-muted)" }}>
-              Try broadening your location, price ceiling, or specification filters to explore more curated properties.
+              Try broadening your location, category, or specification filters to explore more curated properties.
             </p>
             <button type="button" onClick={resetAllFilters} className="him-btn-primary">
               Reset All Filters
@@ -469,7 +427,7 @@ function PropertyDiscoveryInner({ properties = [], initialParams = {} }) {
             {paginatedProperties.map((property) => (
               <div
                 key={property.id}
-                className={viewMode === "list" ? "col-12" : "col-md-6"}
+                className={viewMode === "list" ? "col-12" : "col-sm-6 col-xl-4"}
               >
                 <PropertyCard property={property} variant={viewMode} />
               </div>

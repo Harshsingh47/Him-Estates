@@ -2,37 +2,30 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Search, MapPin, Building2, IndianRupee } from "lucide-react";
-import {
-  FEATURED_LOCATIONS,
-  PROPERTY_CATEGORIES,
-  PRICE_BRACKETS,
-} from "@/lib/constants";
+import { Search, MapPin, Building2, Tag } from "lucide-react";
+import { FEATURED_LOCATIONS, PROPERTY_CATEGORIES } from "@/lib/constants";
 
 export default function PropertySearchBar({
   initialLocation = "",
   initialCategory = "",
-  initialMinPrice = "",
-  initialMaxPrice = "",
+  initialQuery = "",
   onSearch,
 }) {
   const router = useRouter();
   const [location, setLocation] = useState(initialLocation);
   const [category, setCategory] = useState(initialCategory);
-  const [minPrice, setMinPrice] = useState(initialMinPrice);
-  const [maxPrice, setMaxPrice] = useState(initialMaxPrice);
+  const [query, setQuery] = useState(initialQuery);
 
   function handleSubmit(e) {
     e.preventDefault();
     if (onSearch) {
-      onSearch({ location, category, minPrice, maxPrice });
+      onSearch({ location, category, q: query });
       return;
     }
     const params = new URLSearchParams();
     if (location.trim()) params.set("location", location.trim());
     if (category) params.set("category", category);
-    if (minPrice) params.set("minPrice", minPrice);
-    if (maxPrice) params.set("maxPrice", maxPrice);
+    if (query.trim()) params.set("q", query.trim());
     const qs = params.toString();
     router.push(qs ? `/properties?${qs}` : "/properties");
   }
@@ -40,7 +33,7 @@ export default function PropertySearchBar({
   return (
     <form onSubmit={handleSubmit} className="him-search-shell" aria-label="Property Search">
       <div className="row g-2 g-md-3 align-items-end">
-        <div className="col-lg-3 col-md-6">
+        <div className="col-lg-4 col-md-6">
           <label htmlFor="hero-location" className="form-label small fw-semibold mb-1 text-dark d-flex align-items-center gap-1">
             <MapPin size={14} style={{ color: "var(--him-green-700)" }} />
             <span>Location</span>
@@ -85,42 +78,19 @@ export default function PropertySearchBar({
           </select>
         </div>
 
-        <div className="col-lg-2 col-6">
-          <label htmlFor="hero-min-price" className="form-label small fw-semibold mb-1 text-dark d-flex align-items-center gap-1">
-            <IndianRupee size={13} style={{ color: "var(--him-green-700)" }} />
-            <span>Min Price</span>
+        <div className="col-lg-3 col-md-12">
+          <label htmlFor="hero-query" className="form-label small fw-semibold mb-1 text-dark d-flex align-items-center gap-1">
+            <Tag size={14} style={{ color: "var(--him-green-700)" }} />
+            <span>Keyword / Property ID</span>
           </label>
-          <select
-            id="hero-min-price"
-            className="form-select him-select"
-            value={minPrice}
-            onChange={(e) => setMinPrice(e.target.value)}
-          >
-            {PRICE_BRACKETS.map((opt) => (
-              <option key={`min-${opt.label}`} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="col-lg-2 col-6">
-          <label htmlFor="hero-max-price" className="form-label small fw-semibold mb-1 text-dark d-flex align-items-center gap-1">
-            <IndianRupee size={13} style={{ color: "var(--him-green-700)" }} />
-            <span>Max Price</span>
-          </label>
-          <select
-            id="hero-max-price"
-            className="form-select him-select"
-            value={maxPrice}
-            onChange={(e) => setMaxPrice(e.target.value)}
-          >
-            {PRICE_BRACKETS.map((opt) => (
-              <option key={`max-${opt.label}`} value={opt.value}>
-                {opt.label}
-              </option>
-            ))}
-          </select>
+          <input
+            id="hero-query"
+            type="text"
+            className="form-control him-input"
+            placeholder="Villa, resort, HIM-KAS-101..."
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
         </div>
 
         <div className="col-lg-2 col-12">

@@ -175,12 +175,9 @@ export default async function HomePage() {
               Featured properties are currently being updated. Explore all listings to browse available opportunities.
             </div>
           ) : (
-            <div className="row g-4">
+            <div className="row g-3 g-lg-4">
               {featuredProperties.map((property) => (
-                <div
-                  key={property.id}
-                  className={featuredProperties.length === 4 ? "col-md-6" : "col-md-6 col-lg-4"}
-                >
+                <div key={property.id} className="col-sm-6 col-lg-3">
                   <PropertyCard property={property} />
                 </div>
               ))}

@@ -31,7 +31,7 @@ export function buildPropertyWhatsAppEnquiry({
     `Property: ${title}`,
     `Property ID: ${propertyId}`,
     `Location: ${location}`,
-    `Price: ${formattedPrice}`,
+    "Pricing & Details: Requesting complete pricing & property dossier",
     `Website Link: ${propertyUrl}`,
     "",
     "Please share more information.",

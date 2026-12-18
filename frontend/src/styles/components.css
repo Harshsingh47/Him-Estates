@@ -208,7 +208,7 @@
 
 .him-card-img-wrap {
   position: relative;
-  aspect-ratio: 16 / 10;
+  height: 185px;
   overflow: hidden;
   background-color: var(--him-surface-muted);
 }

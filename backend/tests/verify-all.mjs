@@ -213,6 +213,7 @@ async function run() {
     const pubText = await publicDetail.text();
     assert.equal(pubText.includes("9816091111"), false, "Public API must never leak seller phone");
     assert.equal(pubText.includes(sellerAEmail), false, "Public API must never leak seller email");
+    assert.equal(JSON.parse(pubText).data.property.priceInr, null, "Public API must hide price until WhatsApp enquiry");
 
     const monRes = await fetch(`${BASE_URL}/api/admin/monitoring`, {
       headers: { Cookie: adminCookie },

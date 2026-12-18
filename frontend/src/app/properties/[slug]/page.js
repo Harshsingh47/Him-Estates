@@ -20,7 +20,7 @@ import WhatsAppEnquiryButton from "@/components/property/WhatsAppEnquiryButton";
 import FavouriteButton from "@/components/property/FavouriteButton";
 import PropertyCard from "@/components/property/PropertyCard";
 import { fetchPublicPropertyBySlug, fetchWebsiteSettings } from "@/lib/api";
-import { formatInrPrice, formatArea } from "@/lib/formatters";
+import { formatArea } from "@/lib/formatters";
 
 export const revalidate = 60;
 
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }) {
   const { property } = result;
   return {
     title: `${property.title} (${property.propertyId})`,
-    description: `${property.categoryName} for sale in ${property.locality}, ${property.city}, ${property.district} — ${formatInrPrice(property.priceInr)}.`,
+    description: `${property.categoryName} for sale in ${property.locality}, ${property.city}, ${property.district} — Enquire on WhatsApp for pricing and full dossier.`,
   };
 }
 
@@ -126,11 +126,11 @@ export default async function PropertyDetailPage({ params }) {
             </div>
 
             <div className="col-lg-4 text-lg-end">
-              <div className="fw-bold fs-2 him-tabular" style={{ color: "var(--him-green-700)" }}>
-                {formatInrPrice(property.priceInr)}
+              <div className="fw-semibold fs-5" style={{ color: "var(--him-green-700)" }}>
+                Price on WhatsApp Enquiry
               </div>
               <div className="small" style={{ color: "var(--him-text-muted)" }}>
-                For Outright Sale · {property.priceNegotiability} Price
+                Full pricing &amp; property details shared after enquiry
               </div>
             </div>
           </div>
