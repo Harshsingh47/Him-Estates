@@ -11,7 +11,7 @@ export class AppError extends Error {
   }
 }
 
-export function errorHandler(err, _req, res, _next) {
+export function errorHandler(err, req, res, _next) {
   if (err instanceof AppError) {
     return fail(res, err.code, err.message, err.status, err.details);
   }
@@ -45,6 +45,15 @@ export function errorHandler(err, _req, res, _next) {
     }
   }
 
-  console.error("[Backend Error]", err);
-  return fail(res, "INTERNAL_ERROR", "An unexpected server error occurred.", 500);
+  console.error(
+    JSON.stringify({
+      level: "error",
+      timestamp: new Date().toISOString(),
+      requestId: req?.requestId || null,
+      message: err?.message || "Unhandled server error",
+    })
+  );
+  return fail(res, "INTERNAL_ERROR", "An unexpected server error occurred.", 500, {
+    requestId: req?.requestId || null,
+  });
 }

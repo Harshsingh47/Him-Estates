@@ -79,44 +79,69 @@ router.post("/register", rateLimit({ bucket: "auth-register", limit: 15 }), asyn
   }
 
   const passwordHash = await hashPassword(parsed.password);
+  const rawVerifyToken = generateRandomToken(24);
+  const verifyTokenHash = hashToken(rawVerifyToken);
+  const verifyExpiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
 
-  const user = await prisma.user.create({
-    data: {
-      email: parsed.email,
-      phone: parsed.phone || null,
-      passwordHash,
-      role: parsed.role,
-      status: "ACTIVE",
-      profile: { create: { fullName: parsed.fullName } },
-      agentProfile:
-        parsed.role === "AGENT"
-          ? {
-              create: {
-                agencyName: parsed.companyName || `${parsed.fullName} Advisory`,
-                operatingDistricts: ["Solan", "Shimla"],
-              },
-            }
-          : undefined,
-      builderProfile:
-        parsed.role === "BUILDER"
-          ? {
-              create: {
-                companyName: parsed.companyName || `${parsed.fullName} Developers`,
-                operatingStates: ["Himachal Pradesh"],
-              },
-            }
-          : undefined,
-    },
-    select: {
-      id: true,
-      email: true,
-      role: true,
-      status: true,
-      profile: { select: { fullName: true } },
-    },
+  const user = await prisma.$transaction(async (tx) => {
+    const createdUser = await tx.user.create({
+      data: {
+        email: parsed.email,
+        phone: parsed.phone || null,
+        passwordHash,
+        role: parsed.role,
+        status: "ACTIVE",
+        profile: { create: { fullName: parsed.fullName } },
+        agentProfile:
+          parsed.role === "AGENT"
+            ? {
+                create: {
+                  agencyName: parsed.companyName || `${parsed.fullName} Advisory`,
+                  operatingDistricts: ["Solan", "Shimla"],
+                },
+              }
+            : undefined,
+        builderProfile:
+          parsed.role === "BUILDER"
+            ? {
+                create: {
+                  companyName: parsed.companyName || `${parsed.fullName} Developers`,
+                  operatingStates: ["Himachal Pradesh"],
+                },
+              }
+            : undefined,
+      },
+      select: {
+        id: true,
+        email: true,
+        role: true,
+        status: true,
+        profile: { select: { fullName: true } },
+      },
+    });
+
+    await tx.verificationToken.create({
+      data: {
+        userId: createdUser.id,
+        type: "EMAIL_VERIFY",
+        target: createdUser.email,
+        tokenHash: verifyTokenHash,
+        expiresAt: verifyExpiresAt,
+      },
+    });
+
+    return createdUser;
   });
 
-  const devVerificationToken = await createAndSendEmailVerification(user);
+  const appUrl = process.env.PUBLIC_APP_URL || "http://localhost:3000";
+  const verifyUrl = `${appUrl}/verify-email?token=${rawVerifyToken}`;
+  await sendTransactionalEmail({
+    to: user.email,
+    subject: "Verify your HimEstates email address",
+    text: `Welcome to HimEstates. Verify your email address by visiting: ${verifyUrl}`,
+    html: `<p>Welcome to HimEstates.</p><p><a href="${verifyUrl}">Verify Email Address</a></p>`,
+  });
+  const devVerificationToken = process.env.NODE_ENV !== "production" ? rawVerifyToken : undefined;
   await createUserSession(user.id, req, res);
   await recordAuditLog({
     actorUserId: user.id,

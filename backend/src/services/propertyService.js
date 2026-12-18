@@ -43,8 +43,8 @@ export async function submitPropertyListing(input, authenticatedUser = null, req
     });
   }
 
-  let sellerId = authenticatedUser?.id || null;
-  if (!sellerId) {
+  let preHashedRandomPass = null;
+  if (!authenticatedUser?.id) {
     if (!input.sellerEmail || !input.sellerName || !input.sellerPhone) {
       throw new AppError(
         "VALIDATION_ERROR",
@@ -52,120 +52,128 @@ export async function submitPropertyListing(input, authenticatedUser = null, req
         400
       );
     }
-
-    const email = input.sellerEmail.toLowerCase().trim();
-    const existing = await prisma.user.findUnique({ where: { email } });
-    if (existing) {
-      sellerId = existing.id;
-    } else {
-      const roleMap = { OWNER: "OWNER", AGENT: "AGENT", BROKER: "AGENT", BUILDER: "BUILDER" };
-      const randomPassHash = await hashPassword(crypto.randomBytes(24).toString("hex"));
-      const createdSeller = await prisma.user.create({
-        data: {
-          email,
-          phone: input.sellerPhone.replace(/\D/g, "").slice(-10) || null,
-          passwordHash: randomPassHash,
-          role: roleMap[input.sellerType] || "OWNER",
-          status: "PENDING_VERIFICATION",
-          profile: {
-            create: { fullName: input.sellerName, city: input.city, state: input.state },
-          },
-        },
-      });
-      sellerId = createdSeller.id;
-    }
+    preHashedRandomPass = await hashPassword(crypto.randomBytes(24).toString("hex"));
   }
 
   const initialStatus = input.saveAsDraft && authenticatedUser ? "DRAFT" : "PENDING";
   const propertyCode = generatePropertyCode(input.district);
   const slug = slugifyTitle(input.title);
 
-  const created = await prisma.property.create({
-    data: {
-      propertyCode,
-      title: input.title,
-      slug,
-      description: input.description,
-      sellerId,
-      sellerType: input.sellerType || "OWNER",
-      sellerContactName: input.sellerName || authenticatedUser?.profile?.fullName || null,
-      sellerContactPhone: input.sellerPhone || authenticatedUser?.phone || null,
-      sellerContactEmail: input.sellerEmail || authenticatedUser?.email || null,
-      sellerCompanyName: input.companyName || null,
-      categoryId: category.id,
-      subcategoryId: subcategory?.id || null,
-      priceInr: input.priceInr,
-      priceNegotiability: input.priceNegotiability || "NEGOTIABLE",
-      country: input.country || "India",
-      state: input.state,
-      district: input.district,
-      city: input.city,
-      locality: input.locality,
-      fullAddress: input.fullAddress,
-      pinCode: input.pinCode,
-      landAreaValue: input.landAreaValue,
-      landAreaUnit: UNIT_TO_ENUM[input.landAreaUnit] || "BIGHA",
-      builtUpAreaValue: input.builtUpAreaValue ?? null,
-      builtUpAreaUnit: input.builtUpAreaUnit
-        ? UNIT_TO_ENUM[input.builtUpAreaUnit] || "SQ_FT"
-        : null,
-      bedrooms: input.bedrooms ?? null,
-      bathrooms: input.bathrooms ?? null,
-      floors: input.floors ?? null,
-      parking: input.parking || null,
-      furnishing: input.furnishing || null,
-      constructionStatus: input.constructionStatus || null,
-      roadConnectivity: input.roadConnectivity || null,
-      roadWidth: input.roadWidth || null,
-      waterAvailability: input.waterAvailability || null,
-      electricityAvailability: input.electricityAvailability || null,
-      categorySpecsJson: input.categorySpecsJson || null,
-      status: initialStatus,
-      isPublished: false,
-      isFeatured: false,
-      images:
-        input.images && input.images.length > 0
-          ? {
-              create: input.images.map((img, idx) => ({
-                url: img.url,
-                altText: img.altText || input.title,
-                isCover: Boolean(img.isCover ?? idx === 0),
-                sortOrder: idx,
-              })),
-            }
-          : undefined,
-      amenities:
-        input.amenities && input.amenities.length > 0
-          ? {
-              create: input.amenities.map((name) => ({
-                name,
-                slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
-              })),
-            }
-          : undefined,
-    },
-    select: {
-      id: true,
-      propertyCode: true,
-      slug: true,
-      title: true,
-      status: true,
-      createdAt: true,
-    },
-  });
+  const created = await prisma.$transaction(async (tx) => {
+    let sellerId = authenticatedUser?.id || null;
+    if (!sellerId) {
+      const email = input.sellerEmail.toLowerCase().trim();
+      const existing = await tx.user.findUnique({ where: { email } });
+      if (existing) {
+        sellerId = existing.id;
+      } else {
+        const roleMap = { OWNER: "OWNER", AGENT: "AGENT", BROKER: "AGENT", BUILDER: "BUILDER" };
+        const createdSeller = await tx.user.create({
+          data: {
+            email,
+            phone: input.sellerPhone.replace(/\D/g, "").slice(-10) || null,
+            passwordHash: preHashedRandomPass,
+            role: roleMap[input.sellerType] || "OWNER",
+            status: "PENDING_VERIFICATION",
+            profile: {
+              create: { fullName: input.sellerName, city: input.city, state: input.state },
+            },
+          },
+        });
+        sellerId = createdSeller.id;
+      }
+    }
 
-  await prisma.notification.create({
-    data: {
-      userId: sellerId,
-      type: "LISTING_SUBMITTED",
-      title: `Property ${created.propertyCode} Submitted`,
-      message: `Your property "${created.title}" has been received with status ${created.status}. Our team will review it shortly.`,
-      linkUrl: "/dashboard/listings",
-    },
+    const prop = await tx.property.create({
+      data: {
+        propertyCode,
+        title: input.title,
+        slug,
+        description: input.description,
+        sellerId,
+        sellerType: input.sellerType || "OWNER",
+        sellerContactName: input.sellerName || authenticatedUser?.profile?.fullName || null,
+        sellerContactPhone: input.sellerPhone || authenticatedUser?.phone || null,
+        sellerContactEmail: input.sellerEmail || authenticatedUser?.email || null,
+        sellerCompanyName: input.companyName || null,
+        categoryId: category.id,
+        subcategoryId: subcategory?.id || null,
+        priceInr: input.priceInr,
+        priceNegotiability: input.priceNegotiability || "NEGOTIABLE",
+        country: input.country || "India",
+        state: input.state,
+        district: input.district,
+        city: input.city,
+        locality: input.locality,
+        fullAddress: input.fullAddress,
+        pinCode: input.pinCode,
+        landAreaValue: input.landAreaValue,
+        landAreaUnit: UNIT_TO_ENUM[input.landAreaUnit] || "BIGHA",
+        builtUpAreaValue: input.builtUpAreaValue ?? null,
+        builtUpAreaUnit: input.builtUpAreaUnit
+          ? UNIT_TO_ENUM[input.builtUpAreaUnit] || "SQ_FT"
+          : null,
+        bedrooms: input.bedrooms ?? null,
+        bathrooms: input.bathrooms ?? null,
+        floors: input.floors ?? null,
+        parking: input.parking || null,
+        furnishing: input.furnishing || null,
+        constructionStatus: input.constructionStatus || null,
+        roadConnectivity: input.roadConnectivity || null,
+        roadWidth: input.roadWidth || null,
+        waterAvailability: input.waterAvailability || null,
+        electricityAvailability: input.electricityAvailability || null,
+        categorySpecsJson: input.categorySpecsJson || null,
+        status: initialStatus,
+        isPublished: false,
+        isFeatured: false,
+        images:
+          input.images && input.images.length > 0
+            ? {
+                create: input.images.map((img, idx) => ({
+                  url: img.url,
+                  altText: img.altText || input.title,
+                  isCover: Boolean(img.isCover ?? idx === 0),
+                  sortOrder: idx,
+                })),
+              }
+            : undefined,
+        amenities:
+          input.amenities && input.amenities.length > 0
+            ? {
+                create: input.amenities.map((name) => ({
+                  name,
+                  slug: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
+                })),
+              }
+            : undefined,
+      },
+      select: {
+        id: true,
+        propertyCode: true,
+        slug: true,
+        title: true,
+        status: true,
+        createdAt: true,
+        sellerId: true,
+      },
+    });
+
+    await tx.notification.create({
+      data: {
+        userId: sellerId,
+        type: "LISTING_SUBMITTED",
+        title: `Property ${prop.propertyCode} Submitted`,
+        message: `Your property "${prop.title}" has been received with status ${prop.status}. Our team will review it shortly.`,
+        linkUrl: "/dashboard/listings",
+      },
+    });
+
+    return prop;
   });
 
   await recordAuditLog({
-    actorUserId: sellerId,
+    actorUserId: created.sellerId,
     action: "PROPERTY_SUBMITTED",
     entityType: "Property",
     entityId: created.id,
@@ -173,5 +181,12 @@ export async function submitPropertyListing(input, authenticatedUser = null, req
     req,
   });
 
-  return created;
+  return {
+    id: created.id,
+    propertyCode: created.propertyCode,
+    slug: created.slug,
+    title: created.title,
+    status: created.status,
+    createdAt: created.createdAt,
+  };
 }

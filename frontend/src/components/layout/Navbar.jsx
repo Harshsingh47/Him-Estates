@@ -78,6 +78,7 @@ export default function Navbar() {
                       borderRadius: "var(--him-radius-sm)",
                     }}
                     title="Sign Out"
+                    aria-label="Sign Out"
                   >
                     <LogOut size={15} />
                   </button>

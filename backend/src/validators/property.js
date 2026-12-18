@@ -85,3 +85,12 @@ export const createPropertySchema = z.object({
     .optional(),
   saveAsDraft: z.boolean().optional().default(false),
 });
+
+export const updatePropertySchema = createPropertySchema
+  .omit({ sellerName: true, sellerPhone: true, sellerEmail: true, companyName: true, saveAsDraft: true })
+  .partial()
+  .extend({
+    landAreaUnit: z.string().trim().max(30).optional(),
+    builtUpAreaUnit: z.string().trim().max(30).optional().nullable(),
+    status: z.enum(["DRAFT", "PENDING", "APPROVED", "REJECTED", "INACTIVE", "SOLD"]).optional(),
+  });

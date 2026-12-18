@@ -4,7 +4,7 @@ import { ok, created } from "../http/response.js";
 import { AppError } from "../http/errorHandler.js";
 import { attachOptionalUser, requireAuth } from "../middleware/auth.js";
 import { rateLimit } from "../middleware/rateLimit.js";
-import { propertyListQuerySchema, createPropertySchema } from "../validators/property.js";
+import { propertyListQuerySchema, createPropertySchema, updatePropertySchema } from "../validators/property.js";
 import {
   listPublicProperties,
   getPublicPropertyBySlug,
@@ -110,6 +110,7 @@ router.get("/:slug", async (req, res) => {
 });
 
 router.patch("/:slug", requireAuth, async (req, res) => {
+  const parsed = updatePropertySchema.parse(req.body);
   const existing = await prisma.property.findFirst({
     where: { OR: [{ id: req.params.slug }, { slug: req.params.slug }] },
   });
@@ -121,28 +122,28 @@ router.patch("/:slug", requireAuth, async (req, res) => {
   const allowedSellerStatuses = ["DRAFT", "PENDING", "INACTIVE", "SOLD"];
   let nextStatus = existing.status;
 
-  if (req.body.status && req.user.role !== "SUPER_ADMIN") {
-    if (!allowedSellerStatuses.includes(req.body.status)) {
+  if (parsed.status && req.user.role !== "SUPER_ADMIN") {
+    if (!allowedSellerStatuses.includes(parsed.status)) {
       throw new AppError("FORBIDDEN", "Normal users cannot approve listings.", 403);
     }
-    nextStatus = req.body.status;
+    nextStatus = parsed.status;
   } else if (existing.status === "APPROVED" && req.user.role !== "SUPER_ADMIN") {
     nextStatus = "PENDING";
   }
 
   let categoryId = existing.categoryId;
   let subcategoryId = existing.subcategoryId;
-  if (typeof req.body.categorySlug === "string" && req.body.categorySlug) {
+  if (parsed.categorySlug) {
     const cat = await prisma.propertyCategory.findUnique({
-      where: { slug: req.body.categorySlug },
+      where: { slug: parsed.categorySlug },
     });
     if (cat) {
       categoryId = cat.id;
-      if (typeof req.body.subcategory === "string" && req.body.subcategory) {
+      if (parsed.subcategory) {
         const sub = await prisma.propertySubcategory.findFirst({
           where: {
             categoryId: cat.id,
-            OR: [{ slug: req.body.subcategory }, { name: req.body.subcategory }],
+            OR: [{ slug: parsed.subcategory }, { name: parsed.subcategory }],
           },
         });
         subcategoryId = sub?.id || null;
@@ -153,86 +154,53 @@ router.patch("/:slug", requireAuth, async (req, res) => {
   const updated = await prisma.property.update({
     where: { id: existing.id },
     data: {
-      title: typeof req.body.title === "string" ? req.body.title.trim() : existing.title,
-      description:
-        typeof req.body.description === "string"
-          ? req.body.description.trim()
-          : existing.description,
+      title: parsed.title ?? existing.title,
+      description: parsed.description ?? existing.description,
       categoryId,
       subcategoryId,
-      priceInr: req.body.priceInr !== undefined ? Number(req.body.priceInr) : existing.priceInr,
-      priceNegotiability:
-        req.body.priceNegotiability === "FIXED" || req.body.priceNegotiability === "NEGOTIABLE"
-          ? req.body.priceNegotiability
-          : existing.priceNegotiability,
-      state: typeof req.body.state === "string" ? req.body.state.trim() : existing.state,
-      district: typeof req.body.district === "string" ? req.body.district.trim() : existing.district,
-      city: typeof req.body.city === "string" ? req.body.city.trim() : existing.city,
-      locality: typeof req.body.locality === "string" ? req.body.locality.trim() : existing.locality,
-      fullAddress:
-        typeof req.body.fullAddress === "string"
-          ? req.body.fullAddress.trim()
-          : existing.fullAddress,
-      pinCode: typeof req.body.pinCode === "string" ? req.body.pinCode.trim() : existing.pinCode,
-      landAreaValue:
-        req.body.landAreaValue !== undefined
-          ? Number(req.body.landAreaValue)
-          : existing.landAreaValue,
-      landAreaUnit: req.body.landAreaUnit
-        ? UNIT_TO_ENUM[req.body.landAreaUnit] || existing.landAreaUnit
+      priceInr: parsed.priceInr ?? existing.priceInr,
+      priceNegotiability: parsed.priceNegotiability ?? existing.priceNegotiability,
+      state: parsed.state ?? existing.state,
+      district: parsed.district ?? existing.district,
+      city: parsed.city ?? existing.city,
+      locality: parsed.locality ?? existing.locality,
+      fullAddress: parsed.fullAddress ?? existing.fullAddress,
+      pinCode: parsed.pinCode ?? existing.pinCode,
+      landAreaValue: parsed.landAreaValue ?? existing.landAreaValue,
+      landAreaUnit: parsed.landAreaUnit
+        ? UNIT_TO_ENUM[parsed.landAreaUnit] || parsed.landAreaUnit
         : existing.landAreaUnit,
       builtUpAreaValue:
-        req.body.builtUpAreaValue !== undefined
-          ? req.body.builtUpAreaValue === null
-            ? null
-            : Number(req.body.builtUpAreaValue)
-          : existing.builtUpAreaValue,
+        parsed.builtUpAreaValue !== undefined ? parsed.builtUpAreaValue : existing.builtUpAreaValue,
       builtUpAreaUnit:
-        req.body.builtUpAreaUnit !== undefined
-          ? req.body.builtUpAreaUnit
-            ? UNIT_TO_ENUM[req.body.builtUpAreaUnit] || existing.builtUpAreaUnit
+        parsed.builtUpAreaUnit !== undefined
+          ? parsed.builtUpAreaUnit
+            ? UNIT_TO_ENUM[parsed.builtUpAreaUnit] || parsed.builtUpAreaUnit
             : null
           : existing.builtUpAreaUnit,
-      bedrooms:
-        req.body.bedrooms !== undefined
-          ? req.body.bedrooms === null
-            ? null
-            : Number(req.body.bedrooms)
-          : existing.bedrooms,
-      bathrooms:
-        req.body.bathrooms !== undefined
-          ? req.body.bathrooms === null
-            ? null
-            : Number(req.body.bathrooms)
-          : existing.bathrooms,
-      floors:
-        req.body.floors !== undefined
-          ? req.body.floors === null
-            ? null
-            : Number(req.body.floors)
-          : existing.floors,
-      parking: req.body.parking !== undefined ? req.body.parking : existing.parking,
-      furnishing: req.body.furnishing !== undefined ? req.body.furnishing : existing.furnishing,
+      bedrooms: parsed.bedrooms !== undefined ? parsed.bedrooms : existing.bedrooms,
+      bathrooms: parsed.bathrooms !== undefined ? parsed.bathrooms : existing.bathrooms,
+      floors: parsed.floors !== undefined ? parsed.floors : existing.floors,
+      parking: parsed.parking !== undefined ? parsed.parking : existing.parking,
+      furnishing: parsed.furnishing !== undefined ? parsed.furnishing : existing.furnishing,
       constructionStatus:
-        req.body.constructionStatus !== undefined
-          ? req.body.constructionStatus
+        parsed.constructionStatus !== undefined
+          ? parsed.constructionStatus
           : existing.constructionStatus,
       roadConnectivity:
-        req.body.roadConnectivity !== undefined
-          ? req.body.roadConnectivity
-          : existing.roadConnectivity,
-      roadWidth: req.body.roadWidth !== undefined ? req.body.roadWidth : existing.roadWidth,
+        parsed.roadConnectivity !== undefined ? parsed.roadConnectivity : existing.roadConnectivity,
+      roadWidth: parsed.roadWidth !== undefined ? parsed.roadWidth : existing.roadWidth,
       waterAvailability:
-        req.body.waterAvailability !== undefined
-          ? req.body.waterAvailability
+        parsed.waterAvailability !== undefined
+          ? parsed.waterAvailability
           : existing.waterAvailability,
       electricityAvailability:
-        req.body.electricityAvailability !== undefined
-          ? req.body.electricityAvailability
+        parsed.electricityAvailability !== undefined
+          ? parsed.electricityAvailability
           : existing.electricityAvailability,
       categorySpecsJson:
-        req.body.categorySpecsJson !== undefined
-          ? req.body.categorySpecsJson
+        parsed.categorySpecsJson !== undefined
+          ? parsed.categorySpecsJson
           : existing.categorySpecsJson,
       status: nextStatus,
       isPublished: nextStatus === "APPROVED" ? existing.isPublished : false,

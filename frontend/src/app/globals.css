@@ -3,6 +3,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
@@ -10,7 +11,7 @@ body {
   color: var(--him-text-primary);
   background-color: var(--him-white);
   -webkit-font-smoothing: antialiased;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 h1, h2, h3, .him-heading {
@@ -20,4 +21,46 @@ h1, h2, h3, .him-heading {
 :focus-visible {
   outline: 2px solid var(--him-green-700);
   outline-offset: 2px;
+}
+
+/* Keyboard Skip Navigation */
+.him-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 2000;
+  background-color: var(--him-green-900);
+  color: var(--him-white);
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+  border-radius: 0 0 var(--him-radius-sm) 0;
+}
+
+.him-skip-link:focus {
+  left: 0.75rem;
+  top: 0.75rem;
+}
+
+/* Mobile Touch Targets & Reduced Motion */
+@media (max-width: 767.98px) {
+  .him-btn-primary,
+  .him-btn-outline,
+  .him-btn-gold-outline,
+  .him-btn-whatsapp,
+  .him-nav-link {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

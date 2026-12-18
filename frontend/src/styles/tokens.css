@@ -19,7 +19,7 @@
 
   --him-text-primary: #202521;
   --him-ink-black: #111412;
-  --him-text-muted: #737B75;
+  --him-text-muted: #5C645E;
 
   /* Semantic */
   --him-success: #2A7B56;
@@ -42,7 +42,7 @@
   /* Bootstrap variable alignment */
   --bs-primary: #275D50;
   --bs-primary-rgb: 39, 93, 80;
-  --bs-secondary: #737B75;
+  --bs-secondary: #5C645E;
   --bs-body-color: #202521;
   --bs-body-bg: #FFFFFF;
   --bs-border-color: #E3E7E4;

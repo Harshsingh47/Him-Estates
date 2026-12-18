@@ -33,9 +33,14 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${playfair.variable} ${plusJakarta.variable}`}>
       <body className="d-flex flex-column min-vh-100">
+        <a href="#main-content" className="him-skip-link">
+          Skip to main content
+        </a>
         <AuthProvider>
           <Navbar />
-          <main className="flex-grow-1">{children}</main>
+          <main id="main-content" tabIndex={-1} className="flex-grow-1">
+            {children}
+          </main>
           <Footer />
         </AuthProvider>
       </body>

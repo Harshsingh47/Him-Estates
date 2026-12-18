@@ -1,0 +1,77 @@
+name: HimEstates CI & Security Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  frontend:
+    name: Frontend Lint, Build & Dependency Audit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: node "node_modules/eslint/bin/eslint.js" src
+
+      - name: Run production Next.js build
+        env:
+          NEXT_PUBLIC_APP_NAME: HimEstates
+          NEXT_PUBLIC_APP_URL: https://him-estates.vercel.app
+          BACKEND_API_URL: https://him-estates-backend.vercel.app
+          NEXT_PUBLIC_API_URL: ""
+        run: npm run build
+
+      - name: Dependency vulnerability scan
+        run: npm audit --audit-level=high
+
+  backend:
+    name: Backend Prisma, Unit, Security & Dependency Audit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate Prisma schema
+        env:
+          DATABASE_URL: postgresql://ci:ci@localhost:5432/himestates?sslmode=require
+          DIRECT_URL: postgresql://ci:ci@localhost:5432/himestates?sslmode=require
+        run: npx prisma validate && npx prisma generate
+
+      - name: Syntax check backend source files
+        run: find src tests -name "*.js" -o -name "*.mjs" | xargs -n1 node --check
+
+      - name: Run unit & security validation tests
+        run: node tests/verify-unit.mjs
+
+      - name: Dependency vulnerability scan (report)
+        run: npm audit --audit-level=critical

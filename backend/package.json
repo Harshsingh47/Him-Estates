@@ -10,8 +10,13 @@
     "postinstall": "prisma generate",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:migrate:status": "prisma migrate status",
     "db:seed": "node prisma/seed.cjs",
-    "test:db": "node tests/verify-phase2.mjs"
+    "test": "node tests/verify-all.mjs",
+    "test:db": "node tests/verify-phase2.mjs",
+    "test:phase5": "node tests/verify-phase5.mjs",
+    "audit": "npm audit --audit-level=high"
   },
   "prisma": {
     "seed": "node prisma/seed.cjs"

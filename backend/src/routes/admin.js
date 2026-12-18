@@ -13,8 +13,11 @@ import {
   websiteSettingsUpdateSchema,
 } from "../validators/admin.js";
 import { adminUpdateEnquirySchema } from "../validators/enquiry.js";
+import { updatePropertySchema } from "../validators/property.js";
 import { UNIT_TO_ENUM } from "../repositories/propertyRepository.js";
 import { recordAuditLog } from "../security/auditLog.js";
+import { getRuntimeMetrics } from "../observability/metrics.js";
+import { getEnvironmentDiagnostics } from "../config/envCheck.js";
 
 const router = Router();
 router.use(requireSuperAdmin);
@@ -103,6 +106,17 @@ router.get("/overview", async (_req, res) => {
   });
 });
 
+router.get("/monitoring", async (_req, res) => {
+  const dbStart = Date.now();
+  await prisma.$queryRaw`SELECT 1`;
+  const dbLatencyMs = Date.now() - dbStart;
+  return ok(res, {
+    database: { connected: true, latencyMs: dbLatencyMs },
+    runtime: getRuntimeMetrics(),
+    environment: getEnvironmentDiagnostics(),
+  });
+});
+
 // ==================== PROPERTY MANAGEMENT ====================
 
 router.get("/properties", async (req, res) => {
@@ -183,22 +197,23 @@ router.get("/properties/:id", async (req, res) => {
 
 router.put("/properties/:id", async (req, res) => {
   const { id } = req.params;
+  const parsed = updatePropertySchema.parse(req.body);
   const existing = await prisma.property.findUnique({ where: { id } });
   if (!existing) throw new AppError("NOT_FOUND", "Property not found.", 404);
 
   let categoryId = existing.categoryId;
   let subcategoryId = existing.subcategoryId;
-  if (typeof req.body.categorySlug === "string" && req.body.categorySlug) {
+  if (parsed.categorySlug) {
     const cat = await prisma.propertyCategory.findUnique({
-      where: { slug: req.body.categorySlug },
+      where: { slug: parsed.categorySlug },
     });
     if (cat) {
       categoryId = cat.id;
-      if (typeof req.body.subcategory === "string" && req.body.subcategory) {
+      if (parsed.subcategory) {
         const sub = await prisma.propertySubcategory.findFirst({
           where: {
             categoryId: cat.id,
-            OR: [{ slug: req.body.subcategory }, { name: req.body.subcategory }],
+            OR: [{ slug: parsed.subcategory }, { name: parsed.subcategory }],
           },
         });
         subcategoryId = sub?.id || null;
@@ -209,71 +224,38 @@ router.put("/properties/:id", async (req, res) => {
   const updated = await prisma.property.update({
     where: { id },
     data: {
-      title: typeof req.body.title === "string" ? req.body.title.trim() : existing.title,
-      description:
-        typeof req.body.description === "string"
-          ? req.body.description.trim()
-          : existing.description,
+      title: parsed.title ?? existing.title,
+      description: parsed.description ?? existing.description,
       categoryId,
       subcategoryId,
-      priceInr: req.body.priceInr !== undefined ? Number(req.body.priceInr) : existing.priceInr,
-      priceNegotiability:
-        req.body.priceNegotiability === "FIXED" || req.body.priceNegotiability === "NEGOTIABLE"
-          ? req.body.priceNegotiability
-          : existing.priceNegotiability,
-      state: typeof req.body.state === "string" ? req.body.state.trim() : existing.state,
-      district: typeof req.body.district === "string" ? req.body.district.trim() : existing.district,
-      city: typeof req.body.city === "string" ? req.body.city.trim() : existing.city,
-      locality: typeof req.body.locality === "string" ? req.body.locality.trim() : existing.locality,
-      fullAddress:
-        typeof req.body.fullAddress === "string"
-          ? req.body.fullAddress.trim()
-          : existing.fullAddress,
-      pinCode: typeof req.body.pinCode === "string" ? req.body.pinCode.trim() : existing.pinCode,
-      landAreaValue:
-        req.body.landAreaValue !== undefined
-          ? Number(req.body.landAreaValue)
-          : existing.landAreaValue,
-      landAreaUnit: req.body.landAreaUnit
-        ? UNIT_TO_ENUM[req.body.landAreaUnit] || existing.landAreaUnit
+      priceInr: parsed.priceInr ?? existing.priceInr,
+      priceNegotiability: parsed.priceNegotiability ?? existing.priceNegotiability,
+      state: parsed.state ?? existing.state,
+      district: parsed.district ?? existing.district,
+      city: parsed.city ?? existing.city,
+      locality: parsed.locality ?? existing.locality,
+      fullAddress: parsed.fullAddress ?? existing.fullAddress,
+      pinCode: parsed.pinCode ?? existing.pinCode,
+      landAreaValue: parsed.landAreaValue ?? existing.landAreaValue,
+      landAreaUnit: parsed.landAreaUnit
+        ? UNIT_TO_ENUM[parsed.landAreaUnit] || parsed.landAreaUnit
         : existing.landAreaUnit,
       builtUpAreaValue:
-        req.body.builtUpAreaValue !== undefined
-          ? req.body.builtUpAreaValue === null
-            ? null
-            : Number(req.body.builtUpAreaValue)
-          : existing.builtUpAreaValue,
-      bedrooms:
-        req.body.bedrooms !== undefined
-          ? req.body.bedrooms === null
-            ? null
-            : Number(req.body.bedrooms)
-          : existing.bedrooms,
-      bathrooms:
-        req.body.bathrooms !== undefined
-          ? req.body.bathrooms === null
-            ? null
-            : Number(req.body.bathrooms)
-          : existing.bathrooms,
-      floors:
-        req.body.floors !== undefined
-          ? req.body.floors === null
-            ? null
-            : Number(req.body.floors)
-          : existing.floors,
-      parking: req.body.parking !== undefined ? req.body.parking : existing.parking,
+        parsed.builtUpAreaValue !== undefined ? parsed.builtUpAreaValue : existing.builtUpAreaValue,
+      bedrooms: parsed.bedrooms !== undefined ? parsed.bedrooms : existing.bedrooms,
+      bathrooms: parsed.bathrooms !== undefined ? parsed.bathrooms : existing.bathrooms,
+      floors: parsed.floors !== undefined ? parsed.floors : existing.floors,
+      parking: parsed.parking !== undefined ? parsed.parking : existing.parking,
       roadConnectivity:
-        req.body.roadConnectivity !== undefined
-          ? req.body.roadConnectivity
-          : existing.roadConnectivity,
-      roadWidth: req.body.roadWidth !== undefined ? req.body.roadWidth : existing.roadWidth,
+        parsed.roadConnectivity !== undefined ? parsed.roadConnectivity : existing.roadConnectivity,
+      roadWidth: parsed.roadWidth !== undefined ? parsed.roadWidth : existing.roadWidth,
       waterAvailability:
-        req.body.waterAvailability !== undefined
-          ? req.body.waterAvailability
+        parsed.waterAvailability !== undefined
+          ? parsed.waterAvailability
           : existing.waterAvailability,
       electricityAvailability:
-        req.body.electricityAvailability !== undefined
-          ? req.body.electricityAvailability
+        parsed.electricityAvailability !== undefined
+          ? parsed.electricityAvailability
           : existing.electricityAvailability,
     },
     include: {
@@ -299,26 +281,30 @@ router.patch("/properties/:id/approve", async (req, res) => {
   const existing = await prisma.property.findUnique({ where: { id } });
   if (!existing) throw new AppError("NOT_FOUND", "Property not found.", 404);
 
-  const updated = await prisma.property.update({
-    where: { id },
-    data: {
-      status: "APPROVED",
-      isPublished: true,
-      rejectionReason: null,
-      approvedAt: new Date(),
-      approvedById: req.user.id,
-    },
-    select: { id: true, propertyCode: true, title: true, status: true, isPublished: true },
-  });
+  const updated = await prisma.$transaction(async (tx) => {
+    const prop = await tx.property.update({
+      where: { id },
+      data: {
+        status: "APPROVED",
+        isPublished: true,
+        rejectionReason: null,
+        approvedAt: new Date(),
+        approvedById: req.user.id,
+      },
+      select: { id: true, propertyCode: true, title: true, status: true, isPublished: true },
+    });
 
-  await prisma.notification.create({
-    data: {
-      userId: existing.sellerId,
-      type: "LISTING_APPROVED",
-      title: `Property ${updated.propertyCode} Approved`,
-      message: `Your listing "${updated.title}" has been approved and is now live on HimEstates.`,
-      linkUrl: "/dashboard/listings",
-    },
+    await tx.notification.create({
+      data: {
+        userId: existing.sellerId,
+        type: "LISTING_APPROVED",
+        title: `Property ${prop.propertyCode} Approved`,
+        message: `Your listing "${prop.title}" has been approved and is now live on HimEstates.`,
+        linkUrl: "/dashboard/listings",
+      },
+    });
+
+    return prop;
   });
 
   await recordAuditLog({
@@ -340,20 +326,24 @@ router.patch("/properties/:id/reject", async (req, res) => {
   const existing = await prisma.property.findUnique({ where: { id } });
   if (!existing) throw new AppError("NOT_FOUND", "Property not found.", 404);
 
-  const updated = await prisma.property.update({
-    where: { id },
-    data: { status: "REJECTED", isPublished: false, rejectionReason },
-    select: { id: true, propertyCode: true, title: true, status: true, rejectionReason: true },
-  });
+  const updated = await prisma.$transaction(async (tx) => {
+    const prop = await tx.property.update({
+      where: { id },
+      data: { status: "REJECTED", isPublished: false, rejectionReason },
+      select: { id: true, propertyCode: true, title: true, status: true, rejectionReason: true },
+    });
 
-  await prisma.notification.create({
-    data: {
-      userId: existing.sellerId,
-      type: "LISTING_REJECTED",
-      title: `Property ${updated.propertyCode} Requires Updates`,
-      message: `Your listing "${updated.title}" was not approved: ${rejectionReason}`,
-      linkUrl: "/dashboard/listings",
-    },
+    await tx.notification.create({
+      data: {
+        userId: existing.sellerId,
+        type: "LISTING_REJECTED",
+        title: `Property ${prop.propertyCode} Requires Updates`,
+        message: `Your listing "${prop.title}" was not approved: ${rejectionReason}`,
+        linkUrl: "/dashboard/listings",
+      },
+    });
+
+    return prop;
   });
 
   await recordAuditLog({
@@ -390,21 +380,25 @@ router.patch("/properties/:id/status", async (req, res) => {
   if (parsed.isPublished !== undefined) updateData.isPublished = parsed.isPublished;
   if (parsed.isFeatured !== undefined) updateData.isFeatured = parsed.isFeatured;
 
-  const updated = await prisma.property.update({
-    where: { id },
-    data: updateData,
-    select: { id: true, propertyCode: true, status: true, isPublished: true, isFeatured: true },
-  });
-
-  if (parsed.isFeatured === true) {
-    await prisma.featuredProperty.upsert({
-      where: { propertyId: id },
-      update: { isActive: true },
-      create: { propertyId: id, isActive: true, addedById: req.user.id },
+  const updated = await prisma.$transaction(async (tx) => {
+    const prop = await tx.property.update({
+      where: { id },
+      data: updateData,
+      select: { id: true, propertyCode: true, status: true, isPublished: true, isFeatured: true },
     });
-  } else if (parsed.isFeatured === false) {
-    await prisma.featuredProperty.deleteMany({ where: { propertyId: id } });
-  }
+
+    if (parsed.isFeatured === true) {
+      await tx.featuredProperty.upsert({
+        where: { propertyId: id },
+        update: { isActive: true },
+        create: { propertyId: id, isActive: true, addedById: req.user.id },
+      });
+    } else if (parsed.isFeatured === false) {
+      await tx.featuredProperty.deleteMany({ where: { propertyId: id } });
+    }
+
+    return prop;
+  });
 
   await recordAuditLog({
     actorUserId: req.user.id,
