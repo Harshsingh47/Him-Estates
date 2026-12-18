@@ -22,7 +22,7 @@ import PropertyCard from "@/components/property/PropertyCard";
 import { fetchPublicPropertyBySlug, fetchWebsiteSettings } from "@/lib/api";
 import { formatInrPrice, formatArea } from "@/lib/formatters";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;

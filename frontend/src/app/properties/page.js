@@ -1,8 +1,9 @@
+import { Suspense } from "react";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import PropertyDiscoveryClient from "@/components/property/PropertyDiscoveryClient";
 import { fetchPublicProperties } from "@/lib/api";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 export const metadata = {
   title: "Properties for Sale in Himachal Pradesh",
@@ -10,8 +11,7 @@ export const metadata = {
     "Search verified land, plots, villas, mountain cottages, residential homes, hotels, resorts, and commercial properties for sale across Himachal Pradesh.",
 };
 
-export default async function PropertiesPage({ searchParams }) {
-  const resolvedParams = await searchParams;
+export default async function PropertiesPage() {
   const dbProperties = await fetchPublicProperties({ limit: 48 });
 
   return (
@@ -35,11 +35,9 @@ export default async function PropertiesPage({ searchParams }) {
           </p>
         </div>
 
-        <PropertyDiscoveryClient
-          key={JSON.stringify(resolvedParams || {})}
-          properties={dbProperties}
-          initialParams={resolvedParams || {}}
-        />
+        <Suspense fallback={<div className="py-5 text-center small" style={{ color: "var(--him-text-muted)" }}>Loading properties...</div>}>
+          <PropertyDiscoveryClient properties={dbProperties} />
+        </Suspense>
       </div>
     </section>
   );

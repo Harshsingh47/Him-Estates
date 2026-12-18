@@ -18,6 +18,7 @@ const router = Router();
 router.get("/", rateLimit({ bucket: "properties-list", limit: 120 }), async (req, res) => {
   const filters = propertyListQuerySchema.parse(req.query);
   const result = await listPublicProperties(filters);
+  res.set("Cache-Control", "public, s-maxage=30, stale-while-revalidate=120");
   return ok(res, result.items, result.meta);
 });
 
@@ -104,6 +105,7 @@ router.get("/mine/:id", requireAuth, async (req, res) => {
 router.get("/:slug", async (req, res) => {
   const result = await getPublicPropertyBySlug(req.params.slug);
   if (!result) throw new AppError("NOT_FOUND", "Property not found.", 404);
+  res.set("Cache-Control", "public, s-maxage=30, stale-while-revalidate=120");
   return ok(res, result);
 });
 

@@ -22,7 +22,7 @@ import { FEATURED_LOCATIONS } from "@/lib/constants";
 import { SAMPLE_TESTIMONIALS } from "@/lib/sample-data";
 import { fetchPublicProperties } from "@/lib/api";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
 
 const HOMEPAGE_CATEGORIES = [
   {

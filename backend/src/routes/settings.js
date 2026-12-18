@@ -10,6 +10,7 @@ const router = Router();
 
 router.get("/", async (_req, res) => {
   const settings = await getPublicWebsiteSettings();
+  res.set("Cache-Control", "public, s-maxage=60, stale-while-revalidate=300");
   return ok(res, settings);
 });
 

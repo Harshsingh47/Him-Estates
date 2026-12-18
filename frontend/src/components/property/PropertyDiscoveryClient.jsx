@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import {
   Search,
   LayoutGrid,
@@ -42,7 +43,33 @@ const DEFAULT_FILTERS = {
   sort: "featured",
 };
 
-export default function PropertyDiscoveryClient({ properties = [], initialParams = {} }) {
+export default function PropertyDiscoveryClient({ properties = [] }) {
+  const searchParams = useSearchParams();
+  const queryKey = searchParams.toString();
+  const initialParams = useMemo(
+    () => ({
+      q: searchParams.get("q") || "",
+      state: searchParams.get("state") || "",
+      district: searchParams.get("district") || "",
+      location: searchParams.get("location") || "",
+      category: searchParams.get("category") || "",
+      minPrice: searchParams.get("minPrice") || "",
+      maxPrice: searchParams.get("maxPrice") || "",
+      sort: searchParams.get("sort") || "featured",
+    }),
+    [searchParams]
+  );
+
+  return (
+    <PropertyDiscoveryInner
+      key={queryKey}
+      properties={properties}
+      initialParams={initialParams}
+    />
+  );
+}
+
+function PropertyDiscoveryInner({ properties = [], initialParams = {} }) {
   const [filters, setFilters] = useState(() => ({
     ...DEFAULT_FILTERS,
     q: initialParams.q || "",

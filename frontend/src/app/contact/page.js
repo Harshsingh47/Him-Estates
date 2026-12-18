@@ -4,7 +4,7 @@ import ContactForm from "@/components/forms/ContactForm";
 import { buildGeneralWhatsAppUrl } from "@/lib/whatsapp";
 import { fetchWebsiteSettings } from "@/lib/api";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 120;
 
 export const metadata = {
   title: "Contact Us",
