@@ -13,13 +13,11 @@ import {
   MessageSquareCheck,
   ArrowRight,
   PlusCircle,
-  Quote,
 } from "lucide-react";
 import PropertySearchBar from "@/components/property/PropertySearchBar";
 import PropertyCard from "@/components/property/PropertyCard";
 import SectionHeader from "@/components/common/SectionHeader";
 import { FEATURED_LOCATIONS } from "@/lib/constants";
-import { SAMPLE_TESTIMONIALS } from "@/lib/sample-data";
 import { fetchPublicProperties } from "@/lib/api";
 
 export const revalidate = 60;
@@ -169,13 +167,25 @@ export default async function HomePage() {
             actionHref="/properties"
           />
 
-          <div className="row g-4">
-            {featuredProperties.map((property) => (
-              <div key={property.id} className="col-md-6 col-lg-4">
-                <PropertyCard property={property} />
-              </div>
-            ))}
-          </div>
+          {featuredProperties.length === 0 ? (
+            <div
+              className="p-4 rounded-3 border text-center small"
+              style={{ borderColor: "var(--him-border)", color: "var(--him-text-muted)" }}
+            >
+              Featured properties are currently being updated. Explore all listings to browse available opportunities.
+            </div>
+          ) : (
+            <div className="row g-4">
+              {featuredProperties.map((property) => (
+                <div
+                  key={property.id}
+                  className={featuredProperties.length === 4 ? "col-md-6" : "col-md-6 col-lg-4"}
+                >
+                  <PropertyCard property={property} />
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
@@ -395,55 +405,6 @@ export default async function HomePage() {
                 </Link>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 8. Testimonials Section (Clearly Identified Sample Content) */}
-      <section className="him-section">
-        <div className="container">
-          <SectionHeader
-            eyebrow="Client Perspectives"
-            title="Trusted by Buyers & Property Owners"
-            subtitle="Illustrative sample testimonials displayed during platform preview until verified client reviews are published."
-            align="center"
-          />
-
-          <div className="row g-4">
-            {SAMPLE_TESTIMONIALS.map((item) => (
-              <div key={item.id} className="col-md-4">
-                <div
-                  className="h-100 p-4 rounded-3 border bg-white d-flex flex-column justify-content-between"
-                  style={{ borderColor: "var(--him-border)" }}
-                >
-                  <div>
-                    <div className="d-flex align-items-center justify-content-between mb-3">
-                      <Quote size={24} style={{ color: "var(--him-gold-500)" }} />
-                      <span
-                        className="badge border fw-medium"
-                        style={{
-                          backgroundColor: "var(--him-offwhite)",
-                          color: "var(--him-text-muted)",
-                          borderColor: "var(--him-border)",
-                          fontSize: "0.7rem",
-                        }}
-                      >
-                        Sample Content
-                      </span>
-                    </div>
-                    <p className="mb-4" style={{ color: "var(--him-text-primary)", lineHeight: 1.7 }}>
-                      “{item.quote}”
-                    </p>
-                  </div>
-                  <div className="pt-3 border-top" style={{ borderColor: "var(--him-border)" }}>
-                    <div className="fw-semibold small">{item.name}</div>
-                    <div className="small" style={{ color: "var(--him-text-muted)" }}>
-                      {item.role}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
           </div>
         </div>
       </section>

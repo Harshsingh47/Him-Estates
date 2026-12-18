@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Breadcrumbs from "@/components/layout/Breadcrumbs";
 import FaqAccordion from "@/components/forms/FaqAccordion";
-import { FAQ_ITEMS } from "@/lib/sample-data";
+import { FAQ_ITEMS } from "@/lib/faq-data";
 
 export const metadata = {
   title: "Frequently Asked Questions",

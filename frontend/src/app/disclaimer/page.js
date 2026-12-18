@@ -46,10 +46,11 @@ export default function DisclaimerPage() {
             </div>
 
             <div>
-              <h2 className="h5 him-font-display fw-semibold">3. Preview Content Notice</h2>
+              <h2 className="h5 him-font-display fw-semibold">3. Listing Verification &amp; Availability</h2>
               <p className="small mb-0" style={{ color: "var(--him-text-muted)" }}>
-                Sample property listings and clearly marked sample testimonials shown during early
-                platform previews are illustrative and do not constitute binding offers of sale.
+                Any property marked as a Demo Listing is published for demonstration purposes only,
+                and live property details remain subject to seller verification and title review
+                prior to formal agreement of sale.
               </p>
             </div>
           </div>
